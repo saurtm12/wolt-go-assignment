@@ -1,0 +1,129 @@
+openapi: 3.0.0
+
+info:
+  title: Restaurant opening time service
+  description: Service interprete raw input of restaurant opening hours to human readable format
+  version: 1.0.0
+
+servers:
+  - url: /
+
+paths:
+  /api/v1/resolve-opening-time:
+    post:
+      summary: Interprete restaurant opening time into readable format
+      description: |
+        Accept JSON body formatted with day of the week descriptor that define when the restaurant is in open or close state
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestaurantTimeOpeningRequest'
+        required: true
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /status:
+    get:
+      tags:
+        - private
+      summary: Kubernetes readiness and liveness probe endpoint
+      responses:
+        '200':
+          description: successful operation
+
+  /api-docs:
+    get:
+      tags:
+        - private
+      summary: Swagger documentation endpoint
+      responses:
+        '200':
+          description: successful operation
+        
+components:
+  schemas:
+    Event:
+      type: object
+      required:
+        - type
+        - value
+      properties:
+        type:
+          type: string
+          enum: [open, close]
+          description: Specify the state of the restaurant
+        value:
+          type: integer
+          description: UNIX time as how many seconds have been passed since midnight
+          
+    DayDescriptor:
+      type: array
+      description: A list of restaurant close/open event
+      items:
+        $ref: '#/components/schemas/Event'
+
+    # Only Open API v3.1 support object key pattern and oapi-codegen does not support it yet.
+    # RestaurantTimeOpeningRequest:
+    #   type: object
+    #   patternProperties:
+    #     ^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$:
+    #     type:
+    #       items:
+    #         $ref: '#/components/schemas/DayDescriptor'
+    RestaurantTimeOpeningRequest:
+      type: object
+      required:
+        - monday
+        - tuesday
+        - wednesday
+        - thursday
+        - friday
+        - saturday
+        - sunday
+      properties:
+        monday:
+          $ref: '#/components/schemas/DayDescriptor'
+        tuesday:
+          $ref: '#/components/schemas/DayDescriptor'
+        wednesday:
+          $ref: '#/components/schemas/DayDescriptor'
+        thursday:
+          $ref: '#/components/schemas/DayDescriptor'
+        friday:
+          $ref: '#/components/schemas/DayDescriptor'
+        saturday:
+          $ref: '#/components/schemas/DayDescriptor'
+        sunday:
+          $ref: '#/components/schemas/DayDescriptor'
+
+    RestaurantTimeOpeningResponse:
+      type: object
+      properties:
+        message:
+          type: string        
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string

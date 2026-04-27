@@ -1,0 +1,4 @@
+service_info:
+  service_name: restaurant-time-service
+  maintainer: Duc Hong
+  description: A code solution for Wolt assignment interpreting opening time of restaurant v2.9 written in Go
