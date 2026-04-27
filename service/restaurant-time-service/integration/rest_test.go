@@ -91,7 +91,7 @@ func TestPostResolveOpeningTimeV1(t *testing.T) {
 		{
 			"time span over sunday midnight and until exact noon",
 			`{"monday":[{"type":"close","value":43200}],"sunday":[{"type":"open","value":36000}]}`,
-			"Monday: Close at 12 PM\nTuesday: Closed\nWednesday: Closed\nThursday: Closed\nFriday: Closed\nSaturday: Closed\nSunday: Open at 10 AM",
+			"Monday: Closes at 12 PM\nTuesday: Closed\nWednesday: Closed\nThursday: Closed\nFriday: Closed\nSaturday: Closed\nSunday: Opens at 10 AM",
 		},
 		{
 			"time span over sunday midnight and just before noon",
@@ -112,7 +112,7 @@ func TestPostResolveOpeningTimeV1(t *testing.T) {
 		{
 			"time span over sunday midnight and monday noon",
 			`{"monday":[{"type":"close","value":64800}],"sunday":[{"type":"open","value":36000}]}`,
-			"Monday: Close at 6 PM\nTuesday: Closed\nWednesday: Closed\nThursday: Closed\nFriday: Closed\nSaturday: Closed\nSunday: Open at 10 AM",
+			"Monday: Closes at 6 PM\nTuesday: Closed\nWednesday: Closed\nThursday: Closed\nFriday: Closed\nSaturday: Closed\nSunday: Opens at 10 AM",
 		},
 		{
 			"time span over sunday midnight and some other night",
@@ -122,7 +122,7 @@ func TestPostResolveOpeningTimeV1(t *testing.T) {
 		{
 			"time span over serveral days",
 			`{"monday":[{"type":"close","value":7200}],"thursday":[{"type":"open","value":36000}]}`,
-			"Monday: Close at 2 AM\nTuesday: Closed\nWednesday: Closed\nThursday: Open at 10 AM\nFriday: Open all day\nSaturday: Open all day\nSunday: Open all day",
+			"Monday: Closes at 2 AM\nTuesday: Closed\nWednesday: Closed\nThursday: Opens at 10 AM\nFriday: Open all day\nSaturday: Open all day\nSunday: Open all day",
 		},
 
 		//Error cases

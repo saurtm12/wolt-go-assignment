@@ -2,7 +2,7 @@ package timeresolver
 
 func newSingleStartingTime(openingTime Printable) Printable {
 	descriptor := []Printable{
-		fromString("Open at"),
+		fromString("Opens at"),
 		openingTime,
 	}
 	return &compositeTime{
@@ -13,7 +13,7 @@ func newSingleStartingTime(openingTime Printable) Printable {
 
 func newSingleClosingTime(openingTime Printable) Printable {
 	descriptor := []Printable{
-		fromString("Close at"),
+		fromString("Closes at"),
 		openingTime,
 	}
 	return &compositeTime{

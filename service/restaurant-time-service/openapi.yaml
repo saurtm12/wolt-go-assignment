@@ -2,7 +2,7 @@ openapi: 3.0.0
 
 info:
   title: Restaurant opening time service
-  description: Service interprete raw input of restaurant opening hours to human readable format
+  description: Service interprets raw opening hour events into a human-readable format
   version: 1.0.0
 
 servers:
@@ -11,7 +11,7 @@ servers:
 paths:
   /api/v1/resolve-opening-time:
     post:
-      summary: Interprete restaurant opening time into readable format
+      summary: Interpret restaurant opening hours into readable format
       description: |
         Accept JSON body formatted with day of the week descriptor that define when the restaurant is in open or close state
       requestBody:

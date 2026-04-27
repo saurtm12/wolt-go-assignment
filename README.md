@@ -24,15 +24,15 @@
    Saturday: Closed (not okay)
 
    ==> should be change into
-   Friday: Open at 6 PM
-   Saturday: Closed at 3 PM (as this is more sensible as in saturday there is meaningful time of the restaurant open since midnight to 3 PM)
+   Friday: Opens at 6 PM
+   Saturday: Closes at 3 PM (as this is more sensible as in saturday there is meaningful time of the restaurant open since midnight to 3 PM)
 
    And this is implemented, the same is done if the time span multiple days:
    i.e Restaurant open from 6 PM Friday until 3PM Sunday:
    
-   Friday: Open at 6 PM
+   Friday: Opens at 6 PM
    Saturday: Open all day
-   Sunday: Close at 3 PM
+   Sunday: Closes at 3 PM
 
 and if restaurant opens on Friday 10 AM, closes at 11 AM Saturday,
 as 11 AM is still before noon, I would like to use the rule that I have used, this will be included with Friday

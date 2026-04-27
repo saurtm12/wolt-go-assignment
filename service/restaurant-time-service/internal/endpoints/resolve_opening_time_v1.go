@@ -17,7 +17,7 @@ func (s *Server) PostApiV1ResolveOpeningTime(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	s.Logger.Debugf("Received payload %+v\n", openTimeData)
-	text, err := timeresolver.InterpreteOpeningHours(openTimeData)
+	text, err := timeresolver.InterpretOpeningHours(openTimeData)
 	if err != nil {
 		s.write400BadRequest(w, err, "failed to resolve input")
 		s.Logger.Errorf("Error in processing payload: %s", err)

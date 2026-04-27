@@ -9,7 +9,7 @@ import (
 	"wolt.com/restaurant/opening-hours/service/restaurant-time-service/api"
 )
 
-const nextDayDescrptor = "(next day)"
+const nextDayDescriptor = "(next day)"
 const secondsInOneDay = 24 * 60 * 60
 const (
 	AM period = "AM"
@@ -70,7 +70,7 @@ func (ct *compositeTime) String() string {
 	return strings.Join(strs, ct.separator)
 }
 
-func InterpreteOpeningHours(json api.RestaurantTimeOpeningRequest) (string, error) {
+func InterpretOpeningHours(json api.RestaurantTimeOpeningRequest) (string, error) {
 	openClosePairEvents, err := flattenWeekEventAndGroup(json)
 
 	// initialize week time map
@@ -130,6 +130,11 @@ func InterpreteOpeningHours(json api.RestaurantTimeOpeningRequest) (string, erro
 	}
 
 	return multipleDayDescriptionTime(weekDescriptors).String(), err
+}
+
+// InterpreteOpeningHours is kept as a backward-compatible alias.
+func InterpreteOpeningHours(json api.RestaurantTimeOpeningRequest) (string, error) {
+	return InterpretOpeningHours(json)
 }
 
 func handleOpenClosingTimeSpanMoreThanOneNightAndOneNoon(openTime, closeTime WeekEvent, weekOpenTime map[WeekDay][]Printable) error {

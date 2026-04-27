@@ -21,7 +21,7 @@ func newOclockTime(seconds uint) *oclockTime {
 
 func newOclockTimeWithNextDayDescriptor(oclockTime Printable) Printable {
 	return &compositeTime{
-		descriptor: []Printable{oclockTime, fromString(nextDayDescrptor)},
+		descriptor: []Printable{oclockTime, fromString(nextDayDescriptor)},
 		separator:  " ",
 	}
 }

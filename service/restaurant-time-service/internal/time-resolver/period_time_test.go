@@ -16,12 +16,12 @@ func TestCorrectPeriodTime(t *testing.T) {
 	}{
 		{newDayAllClosed(), "Closed"},
 		{newDayAllOpen(), "Open all day"},
-		{newSingleStartingTime(time7am), "Open at 7 AM"},
-		{newSingleClosingTime(time6pm), "Close at 6 PM"},
+		{newSingleStartingTime(time7am), "Opens at 7 AM"},
+		{newSingleClosingTime(time6pm), "Closes at 6 PM"},
 		{newOpenClosePeriodTime(time7am, time6pm), "7 AM - 6 PM"},
 		{newDayDescription(newOpenClosePeriodTime(time7am, time6pm), newOpenClosePeriodTime(time7am, time6pm)), "7 AM - 6 PM, 7 AM - 6 PM"},
 		{newDayDescriptionTime(Monday, newOpenClosePeriodTime(time7am, time6pm)), "Monday: 7 AM - 6 PM"},
-		{newDayDescriptionTime(Sunday, newSingleClosingTime(time6pm)), "Sunday: Close at 6 PM"},
+		{newDayDescriptionTime(Sunday, newSingleClosingTime(time6pm)), "Sunday: Closes at 6 PM"},
 		{newDayDescriptionTime(Sunday, newDayAllClosed()), "Sunday: Closed"},
 	}
 	for _, tr := range testTable {
