@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"os"
 	"os/signal"
 	"syscall"
 
@@ -12,27 +11,17 @@ import (
 
 func main() {
 	logger := logging.GetLoggerFromEnv(app.AppName)
-	ctx, cancelCtxFn := context.WithCancel(context.Background())
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
 
-	appCtx := &app.AppContext{}
+	appCtx := app.NewContext()
 
 	go func() {
-		err := app.SetupAndRun(ctx, logger, appCtx, cancelCtxFn)
+		err := app.SetupAndRun(ctx, logger, appCtx, stop)
 		if err != nil {
 			logger.Fatalf("Service failed to setup: %s", err)
 		}
 	}()
-	waitForSignal(ctx, cancelCtxFn, logger)
-	logger.Infof("Service exited successfully")
-}
-
-func waitForSignal(ctx context.Context, cancel context.CancelFunc, logger logging.Logger) {
-	signals := make(chan os.Signal, 1)
-	signal.Notify(signals, syscall.SIGINT, syscall.SIGTERM)
-	select {
-	case <-signals:
-		logger.Infof("Receive exit signal, exitting gracefully")
-	case <-ctx.Done():
-		logger.Infof("Service context done, serving remaining requests and exiting.")
-	}
+	<-ctx.Done()
+	logger.Infof("Service context done, serving remaining requests and exiting.")
 }

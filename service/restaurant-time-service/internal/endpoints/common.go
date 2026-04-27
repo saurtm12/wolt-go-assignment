@@ -15,13 +15,13 @@ type Server struct {
 func (s *Server) GetApiDocs(w http.ResponseWriter, r *http.Request) {
 	swagger, err := api.GetSwagger()
 	if err != nil {
-		s.Logger.Errorf("Cannot get Swagger: %w", err)
+		s.Logger.Errorf("Cannot get Swagger: %v", err)
 		s.write500InternalError(w, err, "can not get swagger")
 		return
 	}
 	swaggerJSON, err := swagger.MarshalJSON()
 	if err != nil {
-		s.Logger.Errorf("failed to marshall swagger: %w", err)
+		s.Logger.Errorf("failed to marshall swagger: %v", err)
 		s.write500InternalError(w, err, "failed to marshall swagger")
 		return
 	}
@@ -46,13 +46,14 @@ func (s *Server) write400BadRequest(w http.ResponseWriter, err error, message st
 	responseBody, err1 := json.Marshal(errorResponse)
 	if err1 != nil {
 		http.Error(w, "Failed to response with the an error", http.StatusBadRequest)
+		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusBadRequest)
 	_, err = w.Write(responseBody)
 	if err != nil {
-		s.Logger.Errorf("Can not write response body: %w", err)
+		s.Logger.Errorf("Can not write response body: %v", err)
 	}
 }
 
@@ -65,21 +66,22 @@ func (s *Server) write500InternalError(w http.ResponseWriter, err error, message
 	responseBody, err1 := json.Marshal(errorResponse)
 	if err1 != nil {
 		http.Error(w, "Failed to response with the an error", http.StatusInternalServerError)
+		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusInternalServerError)
 	_, err = w.Write(responseBody)
 	if err != nil {
-		s.Logger.Errorf("Can not write response body: %w", err)
+		s.Logger.Errorf("Can not write response body: %v", err)
 	}
 }
 
 func (s *Server) write200OkWithText(w http.ResponseWriter, text string) {
-	w.Header().Set("Content-Type", "application/text")
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 	_, err := w.Write([]byte(text))
 	if err != nil {
-		s.Logger.Errorf("Can not write response body: %w", err)
+		s.Logger.Errorf("Can not write response body: %v", err)
 	}
 }

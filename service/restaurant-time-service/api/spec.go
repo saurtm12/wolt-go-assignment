@@ -18,20 +18,20 @@ import (
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"H4sIAAAAAAAC/7xVTW8bNxD9KwO2R9my+3HRLYGDwi2QFHZbFGh9oJZPWqa7JDNDSlgY+u/FcNdfkhoX",
-	"QpCbKHLmzbx58/beNLFPMSBkMYt7I02L3tafV3a4gjTsU46sf7jp5GMwC/OGOi+Z4ooYkm1hGzI1XRTM",
-	"Y0IgbBCymRmf0dd83zJWZmG+mT8hzie4+bv6eDczeUgwC2OZ7aDnd8yRbyApBoFmSRwTOHvUnNBr/THF",
-	"SWYf1hrYQ8SuceTuCSUuP6KpsCP+Qfrx3X7ntwmNXw2UW5Bkm6Ek6OGJCDMzCKU3i7+MkmFmpjJj7maH",
-	"lW5sV46g/P7++k/KvgdZoTZuqbdhIEETgxNq7Qa0BAIlKwJH4kMD6r0Lft0q/oTjQ8YaXNtmfCqe4bSs",
-	"ev0AfneEkpvHZn7zPT4kBB/WN/hUIEeYWrF3dnhtzC8lpVOK4ZQwsbnwSYHlJLzcFpaTAgtOitvChVMi",
-	"94Y80ftUx/PMz9qaPczvGbWPZB2KQ2F8WMUjqwHe+AakquPEyCC2W/IhlX2riKOiqI2FhXKktvQ2EMM6",
-	"u+xAq8i9rUL2uVP0m8PYuh4yYqqYwTLWcXl+cX6hROpLm7xZmO/rXzOTbG6rZOc2+TMXm3pYo4paJW21",
-	"l2tnFuYn5DfJX+kT5XU0ofr8u4uLw+alNA1EVqWjxzx1JFL63vKg/Gzteg0mF5vSI+T6hhBcir66RrZr",
-	"0ckl9hubYe40Xiudby7nDIndBmdT+2fafl3FOK7knkE3DVKmn28/vKdldMPEaIajrc8tOTs8GNcW+Ifc",
-	"o44otzaTw8oH0LZF2HM38kI+1ClQ5NH0Ryf8W63uJYm/RlEW/7i8GaufnERNxYxqheS30VWpNzHkyYlt",
-	"Sp1vap75R9GOHr5Or+3EZ51r93JHMhfsjg/3i9Ty8vtVwf+PaGbmh69ZxFvraJrEuYL/+DXBr9Urgu3q",
-	"IoOpftPP9xbn+pmh/IcP+JDjgX3U9VFpls+u+e344gtt+S9lCQ7IkFqPDxAhGxx1foN6SByXeGXvNWVl",
-	"RC/uTeHOLMzc7O52/wYAAP//tv8FQLUJAAA=",
+	"H4sIAAAAAAAC/7xVTW8jNwz9K4Tao5NJ+nHxbRdZFGmB3SJpiwJtDvLo2aPtjKQlKbtG4P9eSDP5st1N",
+	"YRR7G41IPvKRfLo3bRxSDAgqZn5vpO0w2Pp5ZbdXkJZ90sjlh5tOPgYzN2+o96IUl8QQtZltUGr7KGhi",
+	"QiCsEdTMjFcMNd7XjKWZm6+aJ8RmgmveVePdzOg2wcyNZbbbcn7HHPkGkmIQlCiJYwKrR42Jcl0+Jj9R",
+	"9mFVHAeI2BWO3D2hxMVHtBV2xD8IP9rtV36b0PrllrQDiVpFIaEcnogwM4OQBzP/wxQyzMxUZszd7DDT",
+	"te3zEZRf31//TuoHkBXq4oYGG7YkaGNwQp1dgxZAoGRF4Eh8aEGDd8GvuoI/4figWIFr2YxP2TNcSate",
+	"P4DfHaHk5rGYX/yADwnBh9UNPmXIEaaW7J3dvtbmlyNVuhTDKW5iNfNJjvkkPO0yy0mOGSf5beDCKZ57",
+	"TZ7ofcrjeeRnZc0e+veM2keyDoejwPiwjEdWA7z2LahMHSeGgthuyIeU96UijhNFXcwspJG6PNhADOvs",
+	"ogctIw+2DrLXvqDfHPrW9ZARswwzWMY8Ls8vzi8KkcXSJm/m5tv6a2aS1a6ObGOTP3OxrYcV6lCXkbal",
+	"lmtn5uYH6Jvkr4pJ4XUUoWr+zcXFYfGS2xYiy9zTY5zaEsnDYHlb+NnY1QpMLrZ5QNBqQwguRV9VQ+1K",
+	"SucS+7VVmLviXzJt1pcNQ2K/xtlU/lkpv65iHFdyT6DbFknpx9sP72kR3XZiVOFo47UjZ7cPwrUB/iL3",
+	"OEeknVVyWPoA2nQIe+pGXsiH2gWKPIr+qIR/Fql7SeLPUQqLv13ejNlPSlJExYzTCtG30dVRb2PQSYlt",
+	"Sr1va5zmo5SKHl6n13bis8q1e7kjyhm74819lovib21Sb/1eFvsvy272n0ZiZr47gDi93JdP5JEk3lpH",
+	"E8/nBfz7Lwl+XZQg2L6uKZjqi32+txbXz+TiX7bcB40H4lCXowxe/uwS344W/9MO/5QX4ACF1Hx8gAjZ",
+	"4Kj3a9RD4rjAK1tdQlZGysW9ydybuWnM7m73TwAAAP//tXoSTZMJAAA=",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file

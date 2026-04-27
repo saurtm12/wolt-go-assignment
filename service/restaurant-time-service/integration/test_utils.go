@@ -31,7 +31,7 @@ func waitForLive(ctx context.Context, url string) {
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(500):
+		case <-time.After(500 * time.Millisecond):
 		}
 
 		req, err := http.NewRequest("GET", url, nil)

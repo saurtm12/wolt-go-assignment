@@ -33,6 +33,7 @@ func TestSmokeMain(t *testing.T) {
 	assertHTTPGetOk(t, testClient, "/application/prometheus")
 
 	assertHTTPPostOk(t, testClient, "/api/v1/resolve-opening-time", "{}")
+	assertHTTPMethodHasContentType(t, testClient, "POST", "/api/v1/resolve-opening-time", "{}", "text/plain; charset=utf-8")
 	cancelCtxFn()
 	<-appShutdownCh
 }
@@ -180,10 +181,17 @@ func assertHTTPMethodStatus(t *testing.T, cl testClient, method, url, data strin
 		defer resp.Body.Close()
 		body, err := io.ReadAll(resp.Body)
 		assert.NoError(t, err)
-		_ = resp.Body.Close()
 		msg = string(body)
 	}
 	assert.Equal(t, expectedStatus, resp.StatusCode, msg)
+}
+
+func assertHTTPMethodHasContentType(t *testing.T, cl testClient, method, url, data, expectedContentType string) {
+	resp := cl(method, url, data)
+	if resp != nil && resp.Body != nil {
+		defer resp.Body.Close()
+	}
+	assert.Equal(t, expectedContentType, resp.Header.Get("Content-Type"), "Unexpected content type")
 }
 
 func assertHTTPMethodResponse(t *testing.T, cl testClient, method, url, data string, expectedresponse string) {
