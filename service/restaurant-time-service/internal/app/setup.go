@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/kelseyhightower/envconfig"
 	"wolt.com/restaurant/opening-hours/pkg/logging"
@@ -12,6 +13,14 @@ import (
 	"wolt.com/restaurant/opening-hours/pkg/runner"
 	"wolt.com/restaurant/opening-hours/service/restaurant-time-service/api"
 	"wolt.com/restaurant/opening-hours/service/restaurant-time-service/internal/endpoints"
+)
+
+const (
+	httpReadHeaderTimeout = 5 * time.Second
+	httpReadTimeout       = 10 * time.Second
+	httpWriteTimeout      = 15 * time.Second
+	httpIdleTimeout       = 60 * time.Second
+	httpShutdownTimeout   = 10 * time.Second
 )
 
 func setupLog(logger logging.Logger) setupFn {
@@ -58,8 +67,12 @@ func setupHTTPServer() setupFn {
 					BaseRouter:  middleware.NewRouterHandlerWithMetric(),
 				})
 			c.HTTPServer = &http.Server{
-				Addr:    fmt.Sprintf("0.0.0.0:%d", c.Cfg.Port),
-				Handler: appHandler,
+				Addr:              fmt.Sprintf("0.0.0.0:%d", c.Cfg.Port),
+				Handler:           appHandler,
+				ReadHeaderTimeout: httpReadHeaderTimeout,
+				ReadTimeout:       httpReadTimeout,
+				WriteTimeout:      httpWriteTimeout,
+				IdleTimeout:       httpIdleTimeout,
 			}
 		}
 		return nil
@@ -72,13 +85,15 @@ func setupHTTPServerRunner() setupFn {
 			c.Logger.Infof("Starting server at %s", c.HTTPServer.Addr)
 			err := c.HTTPServer.ListenAndServe()
 			if err != nil && !errors.Is(err, http.ErrServerClosed) {
-				c.Logger.Fatalf("Server closed with error %s", err)
-				return err
+				c.Logger.Errorf("Server closed with error %s", err)
+				return fmt.Errorf("http server stopped unexpectedly: %w", err)
 			}
 			return nil
 		}, func() error {
 			c.Logger.Debugf("shutting down server")
-			err := c.HTTPServer.Shutdown(context.Background())
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), httpShutdownTimeout)
+			defer cancel()
+			err := c.HTTPServer.Shutdown(shutdownCtx)
 			if err != nil {
 				return fmt.Errorf("could not close server gracefully: %w", err)
 			}

@@ -15,7 +15,7 @@ type ServerInterface interface {
 	// Swagger documentation endpoint
 	// (GET /api-docs)
 	GetApiDocs(w http.ResponseWriter, r *http.Request)
-	// Interprete restaurant opening time into readable format
+	// Interpret restaurant opening hours into readable format
 	// (POST /api/v1/resolve-opening-time)
 	PostApiV1ResolveOpeningTime(w http.ResponseWriter, r *http.Request)
 	// Kubernetes readiness and liveness probe endpoint
@@ -33,7 +33,7 @@ func (_ Unimplemented) GetApiDocs(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
-// Interprete restaurant opening time into readable format
+// Interpret restaurant opening hours into readable format
 // (POST /api/v1/resolve-opening-time)
 func (_ Unimplemented) PostApiV1ResolveOpeningTime(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)

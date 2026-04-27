@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"net/http"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -13,12 +14,15 @@ import (
 
 func TestSmokeMain(t *testing.T) {
 	appShutdownCh := make(chan struct{}, 1)
+	port := reserveTCPPort(t)
+	t.Setenv("PORT", strconv.Itoa(port))
+	host := hostFromPort(port)
 
 	logger := logging.GetLoggerFromEnv("test-app")
 	ctx, cancelCtxFn := context.WithCancel(context.Background())
 	defer cancelCtxFn()
 
-	testClient, cancelFn := setupTestClient(ctx, t, "http://localhost:8080")
+	testClient, cancelFn := setupTestClient(ctx, t, host)
 	defer cancelFn()
 	go func() {
 		assert.NoError(t, app.SetupAndRun(ctx, logger, app.NewContext(), cancelCtxFn))
@@ -27,7 +31,7 @@ func TestSmokeMain(t *testing.T) {
 	}()
 
 	// Smoke test
-	waitForLive(ctx, "http://localhost:8080/status")
+	waitForLive(ctx, host+"/status")
 	assertHTTPGetOk(t, testClient, "/status")
 	assertHTTPGetOk(t, testClient, "/api-docs")
 	assertHTTPGetOk(t, testClient, "/application/prometheus")
@@ -40,12 +44,15 @@ func TestSmokeMain(t *testing.T) {
 
 func TestPostResolveOpeningTimeV1(t *testing.T) {
 	appShutdownCh := make(chan struct{}, 1)
+	port := reserveTCPPort(t)
+	t.Setenv("PORT", strconv.Itoa(port))
+	host := hostFromPort(port)
 
 	logger := logging.GetLoggerFromEnv("test-app")
 	ctx, cancelCtxFn := context.WithCancel(context.Background())
 	defer cancelCtxFn()
 
-	testClient, cancelFn := setupTestClient(ctx, t, "http://localhost:8080")
+	testClient, cancelFn := setupTestClient(ctx, t, host)
 	defer cancelFn()
 	go func() {
 		assert.NoError(t, app.SetupAndRun(ctx, logger, app.NewContext(), cancelCtxFn))
@@ -152,7 +159,7 @@ func TestPostResolveOpeningTimeV1(t *testing.T) {
 			"{\"error\":\"unexpected EOF\",\"message\":\"failed to decode request body\"}",
 		},
 	}
-	waitForLive(ctx, "http://localhost:8080/status")
+	waitForLive(ctx, host+"/status")
 
 	for _, tr := range testCases {
 		t.Run("test "+tr.name, func(t *testing.T) {

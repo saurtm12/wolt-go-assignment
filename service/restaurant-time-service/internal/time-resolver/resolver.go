@@ -2,7 +2,6 @@ package timeresolver
 
 import (
 	"fmt"
-	"reflect"
 	"sort"
 	"strings"
 
@@ -120,12 +119,12 @@ func InterpretOpeningHours(json api.RestaurantTimeOpeningRequest) (string, error
 
 	weekDescriptors := []Printable{}
 	for _, weekDay := range weekdaysFields {
-		dayDesciption := weekOpenTime[weekDay]
-		if len(dayDesciption) == 0 {
-			// alternative: if we dont want to print out week day resrautant is closed, just remove this
+		dayDescription := weekOpenTime[weekDay]
+		if len(dayDescription) == 0 {
+			// alternative: if we don't want to print weekdays when restaurant is closed, remove this.
 			weekDescriptors = append(weekDescriptors, newDayDescriptionTime(weekDay, newDayAllClosed()))
 		} else {
-			weekDescriptors = append(weekDescriptors, newDayDescriptionTime(weekDay, dayDesciption...))
+			weekDescriptors = append(weekDescriptors, newDayDescriptionTime(weekDay, dayDescription...))
 		}
 	}
 
@@ -164,35 +163,50 @@ func handleOpenClosingTimeSpanMoreThanOneNightAndOneNoon(openTime, closeTime Wee
 
 func flattenWeekEventAndGroup(json api.RestaurantTimeOpeningRequest) ([]OpenCloseTime, error) {
 	flattenEvents := []WeekEvent{}
-	v := reflect.ValueOf(json)
 	for _, day := range weekdaysFields {
-		field := v.FieldByName(string(day))
-		if field.IsValid() {
-			dayDescriptor, ok := field.Interface().(api.DayDescriptor)
-			if !ok {
-				return nil, fmt.Errorf("can not convert day descriptor")
-			}
-			dayOrd, err := convertStringWeekdayToInt(day)
-			if err != nil {
-				return nil, fmt.Errorf("can not convert %s to day order: %w", day, err)
-			}
-
-			err = validateCorrectUnixTime(dayDescriptor)
-			if err != nil {
-				return nil, fmt.Errorf("failed in validating input in %s: %w", day, err)
-			}
-			dayDescriptor, err = sortAndCheckNoDuplicatedTime(dayDescriptor)
-			if err != nil {
-				return nil, fmt.Errorf("failed interpreting %s with error: %w", day, err)
-			}
-
-			events := convertDayEventToWeekEvent(dayDescriptor, dayOrd)
-			flattenEvents = append(flattenEvents, events...)
-		} else {
-			return nil, fmt.Errorf("field not found: %s", field)
+		dayDescriptor, err := dayDescriptorForWeekday(json, day)
+		if err != nil {
+			return nil, err
 		}
+		dayOrd, err := convertStringWeekdayToInt(day)
+		if err != nil {
+			return nil, fmt.Errorf("can not convert %s to day order: %w", day, err)
+		}
+
+		err = validateCorrectUnixTime(dayDescriptor)
+		if err != nil {
+			return nil, fmt.Errorf("failed in validating input in %s: %w", day, err)
+		}
+		dayDescriptor, err = sortAndCheckNoDuplicatedTime(dayDescriptor)
+		if err != nil {
+			return nil, fmt.Errorf("failed interpreting %s with error: %w", day, err)
+		}
+
+		events := convertDayEventToWeekEvent(dayDescriptor, dayOrd)
+		flattenEvents = append(flattenEvents, events...)
 	}
 	return reorderEventsAndCheckvalidityOfWeekEventsAndGroup(flattenEvents)
+}
+
+func dayDescriptorForWeekday(req api.RestaurantTimeOpeningRequest, day WeekDay) (api.DayDescriptor, error) {
+	switch day {
+	case Monday:
+		return req.Monday, nil
+	case Tuesday:
+		return req.Tuesday, nil
+	case Wednesday:
+		return req.Wednesday, nil
+	case Thursday:
+		return req.Thursday, nil
+	case Friday:
+		return req.Friday, nil
+	case Saturday:
+		return req.Saturday, nil
+	case Sunday:
+		return req.Sunday, nil
+	default:
+		return nil, fmt.Errorf("unsupported week day: %s", day)
+	}
 }
 
 func sortAndCheckNoDuplicatedTime(events api.DayDescriptor) (api.DayDescriptor, error) {

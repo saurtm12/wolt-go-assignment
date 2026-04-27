@@ -2,6 +2,8 @@ package integration
 
 import (
 	"context"
+	"fmt"
+	"net"
 	"net/http"
 	"strings"
 	"testing"
@@ -49,4 +51,26 @@ func waitForLive(ctx context.Context, url string) {
 			return
 		}
 	}
+}
+
+func reserveTCPPort(t *testing.T) int {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	assert.NoError(t, err)
+	defer func() {
+		assert.NoError(t, listener.Close())
+	}()
+
+	addr, ok := listener.Addr().(*net.TCPAddr)
+	if !ok {
+		t.Fatalf("unexpected listener address type %T", listener.Addr())
+	}
+	if addr.Port <= 0 {
+		t.Fatalf("unexpected allocated port %d", addr.Port)
+	}
+	return addr.Port
+}
+
+func hostFromPort(port int) string {
+	return fmt.Sprintf("http://localhost:%d", port)
 }

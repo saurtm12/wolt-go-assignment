@@ -38,39 +38,30 @@ func (s *Server) GetStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) write400BadRequest(w http.ResponseWriter, err error, message string) {
-	errMessage := err.Error()
-	errorResponse := api.ErrorResponse{
-		Error:   &errMessage,
-		Message: &message,
-	}
-	responseBody, err1 := json.Marshal(errorResponse)
-	if err1 != nil {
-		http.Error(w, "Failed to response with the an error", http.StatusBadRequest)
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusBadRequest)
-	_, err = w.Write(responseBody)
-	if err != nil {
-		s.Logger.Errorf("Can not write response body: %v", err)
-	}
+	s.writeJSONError(w, http.StatusBadRequest, err, message)
 }
 
 func (s *Server) write500InternalError(w http.ResponseWriter, err error, message string) {
-	errMessage := err.Error()
+	s.writeJSONError(w, http.StatusInternalServerError, err, message)
+}
+
+func (s *Server) writeJSONError(w http.ResponseWriter, statusCode int, err error, message string) {
+	errMessage := ""
+	if err != nil {
+		errMessage = err.Error()
+	}
 	errorResponse := api.ErrorResponse{
 		Error:   &errMessage,
 		Message: &message,
 	}
-	responseBody, err1 := json.Marshal(errorResponse)
-	if err1 != nil {
-		http.Error(w, "Failed to response with the an error", http.StatusInternalServerError)
+	responseBody, marshalErr := json.Marshal(errorResponse)
+	if marshalErr != nil {
+		http.Error(w, "Failed to response with an error", statusCode)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusInternalServerError)
+	w.WriteHeader(statusCode)
 	_, err = w.Write(responseBody)
 	if err != nil {
 		s.Logger.Errorf("Can not write response body: %v", err)
